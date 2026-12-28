@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>One of the days worth remembering</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #ffffff;
+    }
+
+    /* Сцена 16:9 для самой марки и текстов, чтобы они всегда держали свои пропорции */
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 56.25vw;
+      max-height: 100vh;
+      max-width: 177.78vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* 1. Слой с самой маркой по центру */
+    .collage-wrapper {
+      position: relative;
+      width: 68%;
+      z-index: 1;
+    }
+
+    .collage-wrapper img {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    /* 2. Сетка 4x2 ровно поверх марки */
+    .grid {
+      position: absolute;
+      inset: 14% 15%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      z-index: 2;
+    }
+
+    .zone {
+      cursor: pointer;
+    }
+
+    /* 3. Верхняя фраза */
+    .upper-phrase {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: auto;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      user-select: none;
+      z-index: 3;
+    }
+
+    /* 4. Нижняя меняющаяся фраза */
+    .down-phrase {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+      z-index: 4;
+    }
+
+    /* 5. Размытая рамка — привязана ко ВСЕМУ окну браузера, без белых полос */
+    .foreground-blur {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      pointer-events: none;
+      user-select: none;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stage">
+    <!-- Слой 1 и 2: Коллаж и 8 интерактивных ячеек -->
+    <div class="collage-wrapper">
+      <img id="main-image" src="base.jpg" alt="Коллаж">
+
+      <div class="grid">
+        <!-- Верхний ряд (слева направо) -->
+        <div class="zone" data-img="File 3.jpg" data-phrase="phraise 1.png"></div>
+        <div class="zone" data-img="File 4.jpg" data-phrase="phraise 2.png"></div>
+        <div class="zone" data-img="File 5.jpg" data-phrase="phraise 3.png"></div>
+        <div class="zone" data-img="File 6.jpg" data-phrase="phraise 4.png"></div>
+
+        <!-- Нижний ряд (слева направо) -->
+        <div class="zone" data-img="File 2.jpg" data-phrase="phraise 5.png"></div>
+        <div class="zone" data-img="File 1.jpg" data-phrase="phraise 6.png"></div>
+        <div class="zone" data-img="File 9.jpg" data-phrase="phraise 7.png"></div>
+        <div class="zone" data-img="File 7.jpg"      data-phrase="phraise 8.png"></div>
+      </div>
+    </div>
+
+    <!-- Слой 3: Неисчезающий верхний заголовок -->
+    <img class="upper-phrase" src="Main upper phraise.jpg" alt="One of the days worth remembering">
+
+    <!-- Слой 4: Меняющаяся нижняя фраза -->
+    <img id="phrase-image" class="down-phrase" src="Main down phraise.png" alt="Фраза">
+  </div>
+
+  <!-- Слой 5: Размытый фон поверх всего окна браузера -->
+  <img class="foreground-blur" src="background.png" alt="">
+
+  <script>
+    const mainImage = document.getElementById('main-image');
+    const phraseImage = document.getElementById('phrase-image');
+    const zones = document.querySelectorAll('.zone');
+
+    const baseSrc = 'base.jpg';
+    const basePhraseSrc = 'Main down phraise.png';
+
+    zones.forEach(zone => {
+      const preloadImg = new Image();
+      preloadImg.src = zone.dataset.img;
+
+      const preloadPhrase = new Image();
+      preloadPhrase.src = zone.dataset.phrase;
+
+      zone.addEventListener('mouseenter', () => {
+        mainImage.src = zone.dataset.img;
+        phraseImage.src = zone.dataset.phrase;
+      });
+    });
+
+    document.querySelector('.grid').addEventListener('mouseleave', () => {
+      mainImage.src = baseSrc;
+      phraseImage.src = basePhraseSrc;
+    });
+  </script>
+
+<!-- Слой 6: Бесконечный луп записи с диктофона + контрол audio -->
+  <audio id="bg-audio" src="guitar.m4a" loop preload="auto"></audio>
+
+  <div id="audio-control" style="
+    position: fixed;
+    top: 24px;
+    right: 48px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-family: 'Arial Medium', Arial, sans-serif;
+    font-weight: 500;
+    color: #333333;
+  ">
+    <button id="audio-label" type="button" style="
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font-family: 'Arial Medium', Arial, sans-serif;
+      font-weight: 500;
+      font-size: 13px;
+      line-height: 1;
+      color: #333333;
+      cursor: pointer;
+    ">audio</button>
+
+    <input id="audio-volume" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume" style="
+      -webkit-appearance: none;
+      appearance: none;
+      width: 76px;
+      height: 4px;
+      margin: 0;
+      border-radius: 999px;
+      background: linear-gradient(to right, #7a91a9 0%, #7a91a9 70%, rgba(122, 145, 169, 0.25) 70%, rgba(122, 145, 169, 0.25) 100%);
+      outline: none;
+      cursor: pointer;
+    ">
+  </div>
+
+  <script>
+    (function () {
+      const audio = document.getElementById('bg-audio');
+      const labelBtn = document.getElementById('audio-label');
+      const slider = document.getElementById('audio-volume');
+      let unlockedByInteraction = false;
+
+      audio.volume = parseFloat(slider.value);
+
+      function paintSlider() {
+        const pct = ((parseFloat(slider.value) - parseFloat(slider.min)) /
+          (parseFloat(slider.max) - parseFloat(slider.min))) * 100;
+        slider.style.background =
+          `linear-gradient(to right, #7a91a9 0%, #7a91a9 ${pct}%, rgba(122, 145, 169, 0.25) ${pct}%, rgba(122, 145, 169, 0.25) 100%)`;
+      }
+
+      function updateLabelState() {
+        labelBtn.style.opacity = audio.paused || audio.volume === 0 ? '0.55' : '1';
+      }
+
+      paintSlider();
+      updateLabelState();
+
+      slider.addEventListener('input', () => {
+        const val = parseFloat(slider.value);
+        audio.volume = val;
+        paintSlider();
+        if (val > 0 && audio.paused) {
+          audio.play().then(updateLabelState).catch(() => {});
+        } else if (val === 0) {
+          audio.pause();
+          updateLabelState();
+        }
+      });
+
+      labelBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (audio.paused) {
+          if (parseFloat(slider.value) === 0) {
+            slider.value = '0.7';
+            audio.volume = 0.7;
+            paintSlider();
+          }
+          audio.play().then(updateLabelState).catch(() => {});
+        } else {
+          audio.pause();
+          updateLabelState();
+        }
+      });
+
+      function startOnFirstGesture() {
+        if (unlockedByInteraction) return;
+        unlockedByInteraction = true;
+        if (parseFloat(slider.value) > 0) {
+          audio.play().then(updateLabelState).catch(() => {});
+        }
+      }
+
+      document.addEventListener('pointerdown', startOnFirstGesture, { once: true });
+      document.addEventListener('keydown', startOnFirstGesture, { once: true });
+    })();
+  </script>
+
+</body>
+</html>
+
+
